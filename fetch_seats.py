@@ -340,7 +340,12 @@ def parse_seats(html):
 
 
 def fetch_event_shows(opener, event_id):
-    """Scrape the booking page for one event and return its list of shows."""
+    """Scrape the booking page for one event.
+
+    Returns (shows, sold_out). sold_out is True when the booking page offers
+    no dates and shows the "Sold Out" banner instead: the site does this once
+    every performance has sold, so the whole run is a full house.
+    """
     listing = get(opener, LIST_URL, headers={"User-Agent": "Mozilla/5.0"})
     csrf = extract_csrf(listing)
 
@@ -354,8 +359,11 @@ def fetch_event_shows(opener, event_id):
             "Content-Type": "application/x-www-form-urlencoded",
         },
     )
-    csrf = extract_csrf(booking)  # CSRF rotates per page load
     dates = extract_dates(booking)
+    if not dates and re.search(r"<strong>\s*Sold\s+Out", booking, re.IGNORECASE):
+        print(f"Booking page for event {event_id} reports Sold Out", file=sys.stderr)
+        return [], True
+    csrf = extract_csrf(booking)  # CSRF rotates per page load
 
     shows = []
     for date_id, label in dates:
@@ -388,7 +396,7 @@ def fetch_event_shows(opener, event_id):
             f"  {date_part} {time_part}: left={seats_left}, sold={seats_sold}",
             file=sys.stderr,
         )
-    return shows
+    return shows, False
 
 
 def scrape_event(opener, event, existing):
@@ -396,12 +404,22 @@ def scrape_event(opener, event, existing):
     event_id = event["id"]
     print(f"Event: {event['title']} (id={event_id}, slug={event['slug']})", file=sys.stderr)
 
-    shows = fetch_event_shows(opener, event_id)
+    shows, sold_out = fetch_event_shows(opener, event_id)
     print(f"Found {len(shows)} dates on main event", file=sys.stderr)
 
     for override_id in OVERRIDE_EVENT_IDS.get(event_id, []):
         print(f"Override event: id={override_id}", file=sys.stderr)
-        for override_show in fetch_event_shows(opener, override_id):
+        # An override listing is taken down once it sells out or its night
+        # passes; the booking POST then redirects to a page that 404s. Its
+        # last-known data is retained below like any other closed date.
+        try:
+            override_shows, _ = fetch_event_shows(opener, override_id)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            print(f"Override event {override_id} no longer available (404); skipping", file=sys.stderr)
+            continue
+        for override_show in override_shows:
             idx = next(
                 (i for i, s in enumerate(shows) if slot_key(s) == slot_key(override_show)),
                 None,
@@ -503,12 +521,16 @@ def scrape_event(opener, event, existing):
                     file=sys.stderr,
                 )
                 left = old.get("seats_left") or 0
-                if not old.get("closed") and left > 0 and not is_on_or_past(old["date"]):
+                # When the booking page reports the whole event sold out, every
+                # performance went out as a full house, including any that had
+                # already played by the time the banner went up.
+                if left > 0 and (sold_out or (not old.get("closed") and not is_on_or_past(old["date"]))):
                     old["seats_sold"] = (old.get("seats_sold") or 0) + left
                     old["seats_left"] = 0
+                    reason = "event sold out" if sold_out else "dropped before its performance day"
                     print(
-                        f"Sold out {old['date']} (id={old.get('id')}): dropped "
-                        f"before its performance day, counting {left} left as sold",
+                        f"Sold out {old['date']} (id={old.get('id')}): {reason}, "
+                        f"counting {left} left as sold",
                         file=sys.stderr,
                     )
                 old["closed"] = True
@@ -539,7 +561,9 @@ def scrape_event(opener, event, existing):
     # A listing can go up before ticket sales open; its booking page then has
     # no dates at all. Mark it upcoming so the index leaves it out until the
     # first performance appears, at which point it flips to on_sale.
-    if not shows:
+    if sold_out:
+        status = "sold_out"
+    elif not shows:
         status = "upcoming"
     elif all(s["seats_left"] == 0 for s in shows):
         status = "sold_out"

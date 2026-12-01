@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-26T19:58:58Z",
+  "updated_at": "2026-12-01T00:13:10Z",
   "shows": [
     {
       "slug": "elf-the-musical",
@@ -7,13 +7,13 @@
       "event_id": 468,
       "url": "https://ticket.cds.ky/elf-the-musical",
       "image": "shows/elf-the-musical/poster.jpg",
-      "status": "on_sale",
+      "status": "sold_out",
       "start": "26 Nov, 2026",
       "end": "13 Dec, 2026",
       "performances": 15,
-      "seats_left": 1,
-      "seats_sold": 1949,
-      "updated_at": "2026-11-26T19:58:58Z"
+      "seats_left": 0,
+      "seats_sold": 1950,
+      "updated_at": "2026-12-01T00:13:10Z"
     },
     {
       "slug": "to-kill-a-mockingbird",
