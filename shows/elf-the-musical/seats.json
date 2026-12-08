@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T00:13:10Z",
+  "updated_at": "2026-12-08T22:12:21Z",
   "event": {
     "id": 468,
     "title": "Elf - The Musical",
@@ -7,7 +7,7 @@
     "url": "https://ticket.cds.ky/elf-the-musical",
     "image": "poster.jpg",
     "image_url": "https://ticket.cds.ky/cache/Event/600_400/1792947072Elf_Logo.jpg",
-    "status": "sold_out"
+    "status": "on_sale"
   },
   "shows": [
     {
@@ -94,41 +94,36 @@
       "id": 2029,
       "date": "10 Dec, 2026",
       "time": "7:30 PM - 10:00 PM",
-      "seats_left": 0,
-      "seats_sold": 130,
-      "closed": true
+      "seats_left": 2,
+      "seats_sold": 128
     },
     {
       "id": 2030,
       "date": "11 Dec, 2026",
       "time": "7:30 PM - 10:00 PM",
       "seats_left": 0,
-      "seats_sold": 130,
-      "closed": true
+      "seats_sold": 130
     },
     {
       "id": 2031,
       "date": "12 Dec, 2026",
       "time": "3:00 PM - 5:30 PM",
       "seats_left": 0,
-      "seats_sold": 130,
-      "closed": true
+      "seats_sold": 130
     },
     {
       "id": 2032,
       "date": "12 Dec, 2026",
       "time": "7:30 PM - 10:00 PM",
       "seats_left": 0,
-      "seats_sold": 130,
-      "closed": true
+      "seats_sold": 130
     },
     {
       "id": 2033,
       "date": "13 Dec, 2026",
       "time": "3:00 PM - 5:30 PM",
       "seats_left": 0,
-      "seats_sold": 130,
-      "closed": true
+      "seats_sold": 130
     }
   ]
 }
